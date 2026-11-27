@@ -1,4 +1,6 @@
-# Intelligent Team: Copiloto de Operações de Campo
+# Projeto Final IbmecJr x Visagio
+
+## Intelligent Team: Copiloto de Operações de Campo
 
 > Este repositório é um **fork** de [eliziarioo/EmpresaB-Inovacoes-Produtos](https://github.com/eliziarioo/EmpresaB-Inovacoes-Produtos), projeto em grupo do Processo Seletivo 26.2 da **Ibmec Jr Soluções**, em parceria com a **Visagio**. O histórico de commits e o crédito de cada pessoa foram mantidos.
 
