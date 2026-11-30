@@ -32,7 +32,7 @@ Sou **João Pedro Ferreira** e fiquei com a **Parte A do front-end** e com a **i
 
 | Pessoa | Parte |
 |---|---|
-| João Pedro Ferreira | Parte A (base, login, rotas, painel, administrador) e integração |
+| João Pedro Ferreira | Parte A (administrador): base, login, rotas, painel e integração da API com as três partes |
 | Pedro Albuquerque | Parte B (fluxo do gestor: leitura da ordem e equipe recomendada) |
 | Bernardo Eliziario | Parte C (app do técnico, com modo offline) |
 | Giovanna Perrone | API em Django |
