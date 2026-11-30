@@ -8,9 +8,12 @@ Protótipo de um copiloto que recomenda equipes habilitadas para cada ordem de s
 
 ## Links
 
+- Site de apresentação: https://jpedroferreira07.github.io/EmpresaB-Inovacoes-Produtos/
 - Portfólio: https://jpedroferreira07.github.io/portfolio/
-- Vídeo de apresentação: _(link em breve)_
+- Vídeo de apresentação: [assistir (32 s)](apresentacao/video-apresentacao.mp4)
 - Repositório original da equipe: https://github.com/eliziarioo/EmpresaB-Inovacoes-Produtos
+
+[![Vídeo de apresentação do Intelligent Team: clique para assistir](apresentacao/02-painel-gestor.jpg)](apresentacao/video-apresentacao.mp4)
 
 ## Minha participação
 

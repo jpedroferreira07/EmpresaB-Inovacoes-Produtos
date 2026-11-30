@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intelligent Team | Copiloto de operações de campo</title>
+  <meta name="description" content="Protótipo de um copiloto que recomenda equipes habilitadas para cada ordem de serviço e apoia o técnico em campo. Projeto final do Processo Seletivo 26.2 da Ibmec Jr Soluções, em parceria com a Visagio.">
+  <meta property="og:title" content="Intelligent Team">
+  <meta property="og:description" content="Equipes habilitadas para cada ordem de serviço. A IA sugere, a pessoa decide.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jpedroferreira07.github.io/EmpresaB-Inovacoes-Produtos/">
+  <meta property="og:image" content="https://jpedroferreira07.github.io/EmpresaB-Inovacoes-Produtos/apresentacao/02-painel-gestor.jpg">
+  <meta name="theme-color" content="#16201f">
+  <style>
+    :root {
+      --bg: #f3f4f1;
+      --bg2: #e8eae5;
+      --card: #ffffff;
+      --txt: #16201f;
+      --soft: #55605e;
+      --line: #dcdfd9;
+      --navy: #16201f;
+      --acc: #b83d00;
+      --laranja: #ec4e00;
+      --laranja-claro: #ff8a4c;
+      --creme: #fdebdc;
+      --ok: #2f9e5e;
+      --azul: #2f6fb5;
+      --sombra: 0 10px 30px rgba(22, 32, 31, .10);
+      --raio: 16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1716;
+        --bg2: #141f1d;
+        --card: #1a2826;
+        --txt: #eef2ef;
+        --soft: #aab8b4;
+        --line: #2c3d3a;
+        --acc: #ff8a4c;
+        --sombra: 0 10px 30px rgba(0, 0, 0, .40);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      line-height: 1.65;
+    }
+    a { color: var(--acc); }
+    img, video { max-width: 100%; }
+    :focus-visible { outline: 3px solid var(--laranja-claro); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 20px; }
+
+    /* ---------- navegação ---------- */
+    .nav { position: sticky; top: 0; z-index: 20; background: rgba(22, 32, 31, .94); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+    .nav .marca { color: #fff; font-weight: 800; text-decoration: none; letter-spacing: .01em; white-space: nowrap; }
+    .nav .marca b { color: var(--laranja); }
+    .nav ul { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; overflow-x: auto; }
+    .nav li a { display: block; color: #cdd8d4; text-decoration: none; font-size: .92rem; padding: 8px 12px; border-radius: 8px; white-space: nowrap; }
+    .nav li a:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+    /* ---------- hero ---------- */
+    .hero {
+      color: #fff;
+      background:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 34px 34px,
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 34px 34px,
+        radial-gradient(900px 420px at 85% 10%, rgba(236,78,0,.34), transparent 60%),
+        radial-gradient(700px 380px at 5% 100%, rgba(255,138,76,.16), transparent 60%),
+        var(--navy);
+      padding: 72px 0 84px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero .wrap { display: grid; gap: 44px; grid-template-columns: 1.05fr .95fr; align-items: center; }
+    .etiqueta { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--laranja-claro); border: 1px solid rgba(255,138,76,.45); padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }
+    .hero h1 { margin: 0 0 16px; font-size: clamp(2.2rem, 5.6vw, 3.8rem); line-height: 1.06; letter-spacing: -.02em; }
+    .hero h1 em { font-style: normal; color: var(--laranja); }
+    .hero p.lead { margin: 0 0 28px; font-size: 1.15rem; color: #d3dcd8; max-width: 34rem; }
+    .botoes { display: flex; flex-wrap: wrap; gap: 12px; }
+    .botao { display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; border: 2px solid transparent; transition: transform .15s ease, box-shadow .15s ease; }
+    .botao:hover { transform: translateY(-2px); }
+    .botao.principal { background: var(--laranja); color: #fff; box-shadow: 0 8px 22px rgba(236,78,0,.38); }
+    .botao.contorno { color: #fff; border-color: rgba(255,255,255,.45); }
+    .botao.contorno:hover { background: rgba(255,255,255,.1); }
+    .foto-hero { position: relative; }
+    .foto-hero img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; border: 6px solid #fff; box-shadow: 0 24px 50px rgba(0,0,0,.45); transform: rotate(2.2deg); }
+    .foto-hero .ponto { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+    .foto-hero .p1 { background: var(--laranja); left: -8px; top: 12%; }
+    .foto-hero .p2 { background: var(--azul); right: -6px; top: 30%; }
+    .foto-hero .p3 { background: #35c06f; left: 8%; bottom: -10px; }
+
+    /* ---------- números ---------- */
+    .numeros { margin-top: -38px; position: relative; z-index: 2; }
+    .numeros ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: var(--raio); box-shadow: var(--sombra); }
+    .numeros li { padding: 18px 10px; text-align: center; border-right: 1px solid var(--line); }
+    .numeros li:last-child { border-right: 0; }
+    .numeros strong { display: block; font-size: 1.9rem; line-height: 1.1; color: var(--acc); }
+    .numeros span { font-size: .85rem; color: var(--soft); }
+
+    /* ---------- seções ---------- */
+    section { padding: 64px 0 8px; }
+    .topo-secao { max-width: 44rem; margin-bottom: 28px; }
+    .sobretitulo { font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
+    h2 { margin: 6px 0 10px; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; letter-spacing: -.01em; }
+    .topo-secao p { margin: 0; color: var(--soft); font-size: 1.05rem; }
+
+    .dores { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+    .dores li { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--laranja); border-radius: var(--raio); padding: 18px; box-shadow: var(--sombra); }
+    .dores strong { display: block; margin-bottom: 6px; line-height: 1.3; }
+    .dores span { color: var(--soft); font-size: .93rem; }
+
+    .modulos { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-bottom: 36px; }
+    .modulo { background: var(--card); border: 1px solid var(--line); border-radius: var(--raio); padding: 24px; box-shadow: var(--sombra); }
+    .modulo .rotulo { display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--navy); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .modulo h3 { margin: 0 0 8px; font-size: 1.25rem; }
+    .modulo p { margin: 0 0 8px; color: var(--soft); }
+    .modulo ul { margin: 8px 0 0; padding-left: 20px; color: var(--soft); }
+    .modulo li { margin-bottom: 4px; }
+
+    .passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); counter-reset: passo; }
+    .passos li { counter-increment: passo; background: var(--card); border: 1px solid var(--line); border-radius: var(--raio); padding: 20px 18px; box-shadow: var(--sombra); }
+    .passos li::before { content: counter(passo); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; margin-bottom: 12px; }
+    .passos strong { display: block; margin-bottom: 4px; }
+    .passos span { color: var(--soft); font-size: .95rem; }
+    .sub { font-size: 1.15rem; margin: 40px 0 14px; }
+
+    .regra .wrap { display: grid; gap: 36px; grid-template-columns: 1fr 1fr; align-items: center; }
+    .regra ul.lista { margin: 18px 0 8px; padding-left: 20px; color: var(--soft); }
+    .regra ul.lista li { margin-bottom: 6px; }
+    .tela { background: var(--navy); border-radius: 18px; padding: 26px; color: #fff; box-shadow: var(--sombra); border: 1px solid rgba(255,255,255,.1); }
+    .tela .nota { font-size: 3.2rem; font-weight: 800; color: var(--laranja-claro); line-height: 1; }
+    .tela .nota small { font-size: 1rem; font-weight: 700; color: #ff8fb8; margin-left: 10px; letter-spacing: .1em; }
+    .tela .quem { margin-top: 14px; font-weight: 700; }
+    .tela .motivo { margin: 4px 0 0; font-size: .95rem; color: #cdd8d4; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .chips span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); font-weight: 700; font-size: .85rem; padding: 6px 12px; border-radius: 8px; }
+    .chips span.ok { background: rgba(53,192,111,.18); border-color: rgba(53,192,111,.5); color: #9be3b9; }
+    .chips span.no { background: rgba(255,143,184,.16); border-color: rgba(255,143,184,.5); color: #ffb3cf; }
+
+    /* ---------- perfis ---------- */
+    .perfis { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+    .perfil { background: var(--card); border: 1px solid var(--line); border-radius: var(--raio); padding: 24px; box-shadow: var(--sombra); }
+    .perfil .avatar { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.1rem; background: var(--laranja); margin-bottom: 12px; }
+    .perfil h3 { margin: 0; font-size: 1.25rem; }
+    .perfil small { color: var(--soft); display: block; margin-bottom: 10px; }
+    .perfil ul { margin: 0; padding-left: 20px; color: var(--soft); }
+    .perfil li { margin-bottom: 5px; }
+
+    /* ---------- telas ---------- */
+    .galeria { display: grid; gap: 22px; grid-template-columns: 1fr 1fr; }
+    .galeria figure { margin: 0; }
+    .galeria .janela { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--sombra); background: var(--card); }
+    .galeria .janela img { display: block; width: 100%; height: auto; }
+    .galeria figcaption { margin-top: 10px; font-size: .95rem; color: var(--soft); }
+    .galeria figcaption strong { display: block; color: var(--txt); }
+    .galeria .larga { grid-column: 1 / -1; }
+    .celulares { display: grid; gap: 22px; grid-template-columns: repeat(2, minmax(0, 17rem)); justify-content: center; margin-top: 30px; }
+    .celular { margin: 0; }
+    .celular .aparelho { border-radius: 34px; padding: 9px; background: var(--navy); box-shadow: var(--sombra); }
+    .celular .aparelho img { display: block; width: 100%; height: auto; border-radius: 26px; }
+    .celular figcaption { margin-top: 12px; font-size: .95rem; color: var(--soft); text-align: center; }
+    .celular figcaption strong { display: block; color: var(--txt); }
+    .aviso { margin-top: 22px; font-size: .92rem; color: var(--soft); }
+
+    /* ---------- vídeo ---------- */
+    .moldura { background: #000; border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); border: 1px solid var(--line); }
+    .moldura video { display: block; width: 100%; max-height: 72vh; }
+
+    /* ---------- como foi feito ---------- */
+    .trabalho { background: var(--bg2); margin-top: 64px; padding: 64px 0 72px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .trabalho .wrap > * + * { margin-top: 36px; }
+    .ferramentas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+    .ferr { background: var(--card); border: 1px solid var(--line); border-radius: var(--raio); padding: 24px; box-shadow: var(--sombra); }
+    .ferr h3 { margin: 0 0 8px; font-size: 1.25rem; }
+    .ferr p { margin: 0; color: var(--soft); }
+    .ferr code, .dod code, .passos code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88em; background: rgba(127,127,127,.15); padding: 1px 6px; border-radius: 6px; }
+    .token { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(5, 1fr); }
+    .token li { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--laranja); border-radius: 12px; padding: 14px; }
+    .token b { display: block; }
+    .token small { display: block; color: var(--soft); margin-bottom: 6px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .78rem; }
+    .token span { font-size: .9rem; }
+    .cerimonias { display: flex; flex-wrap: wrap; gap: 10px; }
+    .cerimonias span { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: .92rem; }
+    .dod { margin-top: 14px; color: var(--soft); max-width: 46rem; }
+
+    /* ---------- equipe e rodapé ---------- */
+    .equipe { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+    .pessoa { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-align: center; }
+    .pessoa .avatar { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 10px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.2rem; background: var(--laranja); }
+    .pessoa.design .avatar { background: var(--azul); }
+    .pessoa small { color: var(--soft); }
+    .rotulo-grupo { font-size: .85rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin: 26px 0 10px; }
+    footer { margin-top: 64px; background: var(--navy); color: #bccac6; padding: 36px 0; text-align: center; font-size: .95rem; }
+    footer a { color: var(--laranja-claro); }
+
+    /* ---------- celular ---------- */
+    @media (max-width: 860px) {
+      .hero .wrap, .regra .wrap, .modulos, .galeria { grid-template-columns: 1fr; }
+      .foto-hero { max-width: 30rem; margin: 0 auto; }
+      .numeros ul { grid-template-columns: repeat(3, 1fr); }
+      .numeros li:nth-child(3) { border-right: 0; }
+      .numeros li:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
+      .token { grid-template-columns: 1fr 1fr; }
+      .celulares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav .marca { display: none; }
+    }
+    @media (max-width: 480px) {
+      .celulares { grid-template-columns: minmax(0, 17rem); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Seções da página">
+    <div class="wrap">
+      <a class="marca" href="#topo">Intelligent <b>Team</b></a>
+      <ul>
+        <li><a href="#problema">Problema</a></li>
+        <li><a href="#solucao">Solução</a></li>
+        <li><a href="#perfis">Perfis</a></li>
+        <li><a href="#telas">Telas</a></li>
+        <li><a href="#video">Vídeo</a></li>
+        <li><a href="#como-foi-feito">Como foi feito</a></li>
+        <li><a href="#equipe">Equipe</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero" id="topo">
+    <div class="wrap">
+      <div>
+        <span class="etiqueta">Copiloto de operações de campo</span>
+        <h1>Equipes habilitadas para cada <em>ordem de serviço</em></h1>
+        <p class="lead">Um copiloto que recomenda a equipe certa antes do serviço e apoia o técnico durante o serviço. A IA sugere, a pessoa decide.</p>
+        <div class="botoes">
+          <a class="botao principal" href="#video">Assistir ao vídeo</a>
+          <a class="botao contorno" href="#solucao">Como funciona</a>
+          <a class="botao contorno" href="https://github.com/jpedroferreira07/EmpresaB-Inovacoes-Produtos">GitHub</a>
+        </div>
+      </div>
+      <div class="foto-hero">
+        <img src="apresentacao/02-painel-gestor.jpg" alt="Painel de operações da gestora, com os contadores de ordens de serviço, a lista de ordens e os alertas">
+        <span class="ponto p1" aria-hidden="true"></span><span class="ponto p2" aria-hidden="true"></span><span class="ponto p3" aria-hidden="true"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="numeros">
+    <div class="wrap">
+      <ul>
+        <li><strong>7</strong><span>setores no projeto</span></li>
+        <li><strong>2</strong><span>módulos</span></li>
+        <li><strong>3</strong><span>perfis de acesso</span></li>
+        <li><strong>4</strong><span>no time de código</span></li>
+        <li><strong>29/10</strong><span>apresentação final</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <main>
+    <section id="problema">
+      <div class="wrap">
+        <div class="topo-secao">
+          <span class="sobretitulo">O problema</span>
+          <h2>Montar equipe na mão custa caro</h2>
+          <p>O caso é uma empresa de médio porte que presta serviços técnicos e de manutenção industrial para Óleo e Gás. Hoje as equipes são montadas de forma manual e o técnico não tem apoio imediato em campo.</p>
+        </div>
+        <ul class="dores">
+          <li><strong>Técnico sem a habilitação exigida</strong><span>Atraso, retrabalho e multa.</span></li>
+          <li><strong>Equipe maior ou mais distante que o necessário</strong><span>Deslocamento e diárias.</span></li>
+          <li><strong>Técnico parado, sem ordem compatível</strong><span>Mão de obra paga sem receita.</span></li>
+          <li><strong>Certificação que vence sem aviso</strong><span>Perda de capacidade e risco de conformidade.</span></li>
+          <li><strong>Dúvida de procedimento em campo</strong><span>Retrabalho e risco de segurança.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="solucao">
+      <div class="wrap">
+        <div class="topo-secao">
+          <span class="sobretitulo">A solução</span>
+          <h2>Um copiloto do começo ao fim do serviço</h2>
+          <p>Dois módulos que usam a mesma base de dados: ordens de serviço, técnicos e certificações, manuais e normas.</p>
+        </div>
+        <div class="modulos">
+          <div class="modulo">
+            <span class="rotulo">Módulo 1 · antes do serviço</span>
+            <h3>Recomendação de equipes</h3>
+            <p>O gestor escreve a ordem em texto livre e o sistema monta as equipes possíveis.</p>
+            <ul>
+              <li>Lê a ordem e identifica tipo de serviço, habilitações, tamanho da equipe e prazo.</li>
+              <li>Cruza com certificações vigentes, disponibilidade e localização.</li>
+              <li>Sugere a equipe com o motivo de cada escolha. O gestor aprova ou ajusta.</li>
+            </ul>
+          </div>
+          <div class="modulo">
+            <span class="rotulo">Módulo 2 · durante o serviço</span>
+            <h3>Assistente de procedimentos</h3>
+            <p>O técnico pergunta em linguagem natural, no celular.</p>
+            <ul>
+              <li>Responde só com base nos manuais e procedimentos aprovados.</li>
+              <li>Toda resposta cita o documento, a seção e a página.</li>
+              <li>Se a informação não está nos documentos, diz que não achou, em vez de inventar.</li>
+              <li>Avisa que não substitui o procedimento oficial.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="sub">Como a equipe é escolhida</h3>
+        <ol class="passos">
+          <li><strong>Lê a ordem</strong><span>Extrai ambiente, equipamento, atividades, condição de acesso e prazo. Se não tem certeza, pergunta ao gestor.</span></li>
+          <li><strong>Aplica a matriz</strong><span>Cada regra diz "se a ordem tem X, exige Y". Ex.: serviço offshore exige CBSP e HUET.</span></li>
+          <li><strong>Filtra quem pode ir</strong><span>Certificações válidas até o fim do serviço e agenda livre.</span></li>
+          <li><strong>Monta e recomenda</strong><span>Só com gente elegível. O custo apenas desempata.</span></li>
+          <li><strong>A pessoa aprova</strong><span>O gestor aprova ou ajusta. Depois, a equipe é avisada.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="regra">
+      <div class="wrap">
+        <div>
+          <span class="sobretitulo">Regra de segurança</span>
+          <h2>Elegibilidade é filtro, não pontuação</h2>
+          <p style="color:var(--soft);margin:0">Quem não cumpre um requisito obrigatório não entra na equipe, por mais barato que seja. A decisão de quem pode embarcar é feita por regras, não pela IA.</p>
+          <ul class="lista">
+            <li>Todas as certificações exigidas, válidas até o fim do serviço</li>
+            <li>Sem conflito com outra alocação confirmada</li>
+            <li>Quem fica de fora aparece com o motivo</li>
+            <li>A IA só lê e propõe. A pessoa decide.</li>
+          </ul>
+        </div>
+        <div class="tela" role="img" aria-label="Exemplo: Jorge Lima fica fora das escalas offshore porque a certificação HUET venceu em 02/10. Marcos Teixeira gera alerta porque a CBSP vence em 30/11.">
+          <div class="nota">Fora<small>HUET VENCIDO</small></div>
+          <div class="quem" aria-hidden="true">Jorge Lima · soldador</div>
+          <p class="motivo" aria-hidden="true">O HUET venceu em 02/10. Fora das escalas offshore até a renovação.</p>
+          <div class="chips" aria-hidden="true"><span class="no">Bloqueio</span><span>CBSP de Marcos vence em 45 dias</span><span class="ok">Equipe A atende 5 de 5 requisitos</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="perfis">
+      <div class="wrap">
+        <div class="topo-secao">
+          <span class="sobretitulo">Perfis</span>
+          <h2>Três perfis, três jeitos de usar</h2>
+          <p>O login tem o "Entrar como…" com Gestor, Técnico ou Administrador. Cada perfil só enxerga o que precisa.</p>
+        </div>
+        <div class="perfis">
+          <div class="perfil">
+            <div class="avatar" aria-hidden="true">MC</div>
+            <h3>Gestor</h3><small>Marina Costa · Gestora de operações</small>
+            <ul>
+              <li>Painel com ordens, alertas e profissionais disponíveis</li>
+              <li>Escreve a ordem e confere o que a IA entendeu</li>
+              <li>Recebe a equipe recomendada e aprova com um clique</li>
+              <li>Vê profissionais e documentos</li>
+            </ul>
+          </div>
+          <div class="perfil">
+            <div class="avatar" aria-hidden="true">PS</div>
+            <h3>Técnico</h3><small>Paulo Souza · Caldeireiro</small>
+            <ul>
+              <li>Só vê o serviço depois que o gestor aprova a equipe</li>
+              <li>Documentos do serviço, só os aprovados</li>
+              <li>Assistente que responde citando a fonte</li>
+              <li>Funciona também sem internet</li>
+            </ul>
+          </div>
+          <div class="perfil">
+            <div class="avatar" aria-hidden="true">RA</div>
+            <h3>Administrador</h3><small>Ricardo Alves</small>
+            <ul>
+              <li>Documentos da empresa e envio de novos documentos</li>
+              <li>Usuários e perfis</li>
+              <li>Auditoria das últimas ações</li>
+              <li>Vê as ordens abertas no painel, sem criar nem abrir a tela de ordens</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="telas">
+      <div class="wrap">
+        <div class="topo-secao">
+          <span class="sobretitulo">Telas</span>
+          <h2>O protótipo funcionando</h2>
+          <p>Capturas do site rodando, com dados fictícios de demonstração.</p>
+        </div>
+        <div class="galeria">
+          <figure>
+            <div class="janela"><img src="apresentacao/01-login.jpg" alt="Tela de login com o Entrar como Gestor, Técnico ou Administrador" loading="lazy"></div>
+            <figcaption><strong>Login</strong>O "Entrar como…" escolhe o perfil, e o site pede e-mail e senha.</figcaption>
+          </figure>
+          <figure>
+            <div class="janela"><img src="apresentacao/02-painel-gestor.jpg" alt="Painel de operações da gestora" loading="lazy"></div>
+            <figcaption><strong>Painel do gestor</strong>Contadores, ordens por prazo e alertas de bloqueio e vencimento.</figcaption>
+          </figure>
+          <figure>
+            <div class="janela"><img src="apresentacao/03-ordem-ia.jpg" alt="Interpretação da ordem de serviço, com os campos extraídos e uma dúvida da IA" loading="lazy"></div>
+            <figcaption><strong>A IA lê a ordem</strong>Mostra o que entendeu e de qual trecho tirou. Quando não tem certeza, pergunta.</figcaption>
+          </figure>
+          <figure>
+            <div class="janela"><img src="apresentacao/04-equipe-recomendada.jpg" alt="Equipe recomendada com três profissionais, certificações e justificativa" loading="lazy"></div>
+            <figcaption><strong>Equipe recomendada</strong>Cada pessoa com suas certificações, o motivo da escolha e as alternativas.</figcaption>
+          </figure>
+          <figure class="larga">
+            <div class="janela"><img src="apresentacao/05-documentos-administrador.jpg" alt="Tela do administrador com documentos, usuários e auditoria" loading="lazy"></div>
+            <figcaption><strong>Administrador</strong>Documentos com status, usuários e o registro das últimas ações.</figcaption>
+          </figure>
+        </div>
+        <div class="celulares">
+          <figure class="celular">
+            <div class="aparelho"><img src="apresentacao/06-tecnico-inicio.jpg" alt="Início do app do técnico, com o embarque confirmado e o próximo serviço" loading="lazy"></div>
+            <figcaption><strong>Técnico: início</strong>Embarque, próximo serviço e documentos.</figcaption>
+          </figure>
+          <figure class="celular">
+            <div class="aparelho"><img src="apresentacao/07-tecnico-assistente.jpg" alt="Assistente de procedimentos respondendo com a citação do manual" loading="lazy"></div>
+            <figcaption><strong>Técnico: assistente</strong>A resposta vem com documento, seção e página.</figcaption>
+          </figure>
+        </div>
+        <p class="aviso">No protótipo, a leitura da ordem de serviço e as respostas do assistente são simuladas. O que o protótipo mostra é o fluxo e as regras de elegibilidade, não um modelo de IA real.</p>
+      </div>
+    </section>
+
+    <section id="video">
+      <div class="wrap">
+        <div class="topo-secao">
+          <span class="sobretitulo">Vídeo</span>
+          <h2>O sistema em 32 segundos</h2>
+          <p>Os três perfis, da abertura à aprovação da equipe, em motion design e com narração.</p>
+        </div>
+        <div class="moldura">
+          <video controls preload="metadata" playsinline poster="apresentacao/02-painel-gestor.jpg" aria-label="Vídeo de apresentação do Intelligent Team">
+            <source src="apresentacao/video-apresentacao.mp4" type="video/mp4">
+            Seu navegador não toca este vídeo. <a href="apresentacao/video-apresentacao.mp4">Baixe o arquivo</a>.
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <div class="trabalho" id="como-foi-feito">
+      <div class="wrap">
+        <div class="topo-secao">
+          <span class="sobretitulo">Como foi feito</span>
+          <h2>React no front, Django na API, três partes integradas</h2>
+          <p>Um projeto em grupo da equipe de código de Produtos e Inovações, dividido em partes e juntado em uma branch de integração.</p>
+        </div>
+
+        <div class="ferramentas">
+          <div class="ferr">
+            <h3>Front-end</h3>
+            <p>React 19 com Vite e React Router. As rotas são protegidas por perfil, e o cabeçalho do site é escrito uma vez só e reaproveitado em todas as telas (<code>Layout</code> e <code>Outlet</code>).</p>
+          </div>
+          <div class="ferr">
+            <h3>API</h3>
+            <p>Django e Django REST Framework. Login por perfil com token, permissões por rota, regras de elegibilidade e dados em memória, que voltam ao início com <code>POST /demo/reiniciar</code>.</p>
+          </div>
+          <div class="ferr">
+            <h3>Integração</h3>
+            <p>Cada parte em uma branch, juntas em <code>feat/integracao</code> e levadas à <code>main</code> por Pull Request. O mesmo login e o mesmo token valem para o site do gestor e para o app do técnico.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="sub" style="margin-top:0">O caminho do token</h3>
+          <ol class="token">
+            <li><b>Entrar</b><small>POST /entrar</small><span>Usuário e senha. A API devolve um token e o perfil.</span></li>
+            <li><b>Guardar</b><small>it_token</small><span>No navegador: "Lembrar de mim" guarda de forma permanente.</span></li>
+            <li><b>Enviar</b><small>Authorization: Bearer</small><span>Toda chamada à API leva o token no cabeçalho.</span></li>
+            <li><b>Proteger</b><small>403</small><span>Cada perfil só acessa as suas rotas. O técnico não entra na gestão.</span></li>
+            <li><b>Expirar</b><small>401</small><span>Token inválido: o site apaga tudo e volta ao login.</span></li>
+          </ol>
+        </div>
+
+        <div>
+          <h3 class="sub" style="margin-top:0">Quem fez cada parte</h3>
+          <div class="cerimonias">
+            <span>Parte A · João Pedro: base, login, rotas, painel, administrador e integração</span>
+            <span>Parte B · Pedro: fluxo do gestor</span>
+            <span>Parte C · Bernardo: app do técnico, com modo offline</span>
+            <span>API · Giovanna</span>
+          </div>
+          <p class="dod">O que é simulado no protótipo: a leitura da ordem (busca por padrões no texto, não uma IA de verdade), as respostas do assistente (respostas prontas, com citação) e o envio de documentos. Aprovar equipe, ajustar e criar ordem ficam na memória da API.</p>
+        </div>
+      </div>
+    </div>
+
+    <section id="equipe">
+      <div class="wrap">
+        <div class="topo-secao">
+          <span class="sobretitulo">Equipe</span>
+          <h2>Quem fez</h2>
+        </div>
+        <div class="rotulo-grupo" style="margin-top:0">Equipe de código</div>
+        <div class="equipe">
+          <div class="pessoa"><div class="avatar" aria-hidden="true">J</div><strong>João Pedro Ferreira</strong><br><small>Parte A e integração</small></div>
+          <div class="pessoa"><div class="avatar" aria-hidden="true">P</div><strong>Pedro Albuquerque</strong><br><small>Parte B (gestor)</small></div>
+          <div class="pessoa"><div class="avatar" aria-hidden="true">B</div><strong>Bernardo Eliziario</strong><br><small>Parte C (técnico)</small></div>
+          <div class="pessoa"><div class="avatar" aria-hidden="true">G</div><strong>Giovanna Perrone</strong><br><small>API</small></div>
+        </div>
+        <div class="rotulo-grupo">Equipe de design</div>
+        <div class="equipe">
+          <div class="pessoa design"><div class="avatar" aria-hidden="true">G</div><strong>Giovanna Coelho</strong><br><small>Design</small></div>
+          <div class="pessoa design"><div class="avatar" aria-hidden="true">J</div><strong>João Victor Braga</strong><br><small>Design</small></div>
+          <div class="pessoa design"><div class="avatar" aria-hidden="true">Y</div><strong>Yanne Joia</strong><br><small>Design</small></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Projeto final do Processo Seletivo 26.2 da Ibmec Jr Soluções, em parceria com a Visagio.<br>
+      Código completo no <a href="https://github.com/jpedroferreira07/EmpresaB-Inovacoes-Produtos">GitHub</a> · fork de <a href="https://github.com/eliziarioo/EmpresaB-Inovacoes-Produtos">eliziarioo/EmpresaB-Inovacoes-Produtos</a> · <a href="https://jpedroferreira07.github.io/portfolio/">Portfólio</a>
+    </div>
+  </footer>
+</body>
+</html>
